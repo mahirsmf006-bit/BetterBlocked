@@ -16,8 +16,16 @@ import BackButton from '../components/ui/BackButton';
 import RadioGroup from '../components/ui/RadioGroup';
 import { SectionLabel } from '../components/ui/Typography';
 import QUOTES, { CATEGORIES } from '../data/motivationQuotes';
-import shuffle from '../utils/shuffle';
-import { getCustomQuotes } from '../utils/customQuotesStore';
+import { getCustomQuotes } from './CustomQuoteScreen';
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 // ── Square checkbox matching BlockerScreen ──────────
 function SquareCheck({ checked, onPress }) {

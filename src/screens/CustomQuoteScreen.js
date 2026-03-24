@@ -7,23 +7,24 @@ import {
   ScrollView,
   Pressable,
   StatusBar,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
 import Button from '../components/ui/Button';
 import BackButton from '../components/ui/BackButton';
 import { SectionLabel } from '../components/ui/Typography';
-import {
-  getCustomQuotes,
-  addCustomQuote,
-  removeCustomQuote,
-} from '../utils/customQuotesStore';
+
+// In-memory store — shared via module scope
+let _customQuotes = [];
+export function getCustomQuotes() { return _customQuotes; }
+export function setCustomQuotes(q) { _customQuotes = q; }
 
 export default function CustomQuoteScreen({ navigation }) {
   const [quoteText, setQuoteText] = useState('');
   const [author, setAuthor] = useState('');
   const [source, setSource] = useState('');
-  const [saved, setSaved] = useState(() => [...getCustomQuotes()]);
+  const [saved, setSaved] = useState([..._customQuotes]);
 
   const addQuote = useCallback(() => {
     const trimmed = quoteText.trim();
@@ -35,14 +36,16 @@ export default function CustomQuoteScreen({ navigation }) {
       source: source.trim(),
       tag: 'CUSTOM',
     };
-    setSaved([...addCustomQuote(newQuote)]);
+    _customQuotes = [..._customQuotes, newQuote];
+    setSaved([..._customQuotes]);
     setQuoteText('');
     setAuthor('');
     setSource('');
   }, [quoteText, author, source]);
 
   const deleteQuote = useCallback((index) => {
-    setSaved([...removeCustomQuote(index)]);
+    _customQuotes = _customQuotes.filter((_, i) => i !== index);
+    setSaved([..._customQuotes]);
   }, []);
 
   const readCustom = useCallback(() => {
