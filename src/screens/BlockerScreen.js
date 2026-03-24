@@ -540,7 +540,7 @@ const s = StyleSheet.create({
   },
   catRowChecked: {
     borderLeftColor: colors.acid,
-    backgroundColor: '#1a1f00',
+    backgroundColor: colors.acidBg,
   },
   catChevron: {
     fontFamily: fonts.mono,
@@ -564,7 +564,7 @@ const s = StyleSheet.create({
   },
   catIconChecked: {
     borderColor: 'rgba(200,255,0,0.2)',
-    backgroundColor: '#1e2600',
+    backgroundColor: colors.acidBgLight,
   },
   catInfo: {
     flex: 1,
@@ -590,7 +590,7 @@ const s = StyleSheet.create({
     width: 22,
     height: 22,
     borderWidth: 1.5,
-    borderColor: '#333333',
+    borderColor: colors.muted2,
     borderRadius: 3,
     alignItems: 'center',
     justifyContent: 'center',
@@ -612,7 +612,7 @@ const s = StyleSheet.create({
 
   // ── App list (vertical) ──
   appList: {
-    backgroundColor: '#131300',
+    backgroundColor: colors.acidBgDark,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
@@ -626,7 +626,7 @@ const s = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   appRowChecked: {
-    backgroundColor: '#1a1f00',
+    backgroundColor: colors.acidBg,
   },
   appRowIcon: {
     width: 36,
@@ -640,7 +640,7 @@ const s = StyleSheet.create({
   },
   appRowIconChecked: {
     borderColor: 'rgba(200,255,0,0.2)',
-    backgroundColor: '#1e2600',
+    backgroundColor: colors.acidBgLight,
   },
   appRowName: {
     flex: 1,
@@ -657,7 +657,7 @@ const s = StyleSheet.create({
     height: 20,
     borderRadius: 3,
     borderWidth: 1.5,
-    borderColor: '#333333',
+    borderColor: colors.muted2,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -724,7 +724,7 @@ const s = StyleSheet.create({
   },
   webRowBlocked: {
     borderLeftColor: colors.acid,
-    backgroundColor: '#1a1f00',
+    backgroundColor: colors.acidBg,
   },
   webGlobe: {
     fontSize: 16,
@@ -744,7 +744,7 @@ const s = StyleSheet.create({
     height: 20,
     borderRadius: 3,
     borderWidth: 1.5,
-    borderColor: '#333333',
+    borderColor: colors.muted2,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -829,7 +829,7 @@ const s = StyleSheet.create({
     height: 5,
     borderRadius: 1,
     borderWidth: 1,
-    borderColor: '#333333',
+    borderColor: colors.muted2,
   },
   kwChipDotBlocked: {
     backgroundColor: colors.acid,

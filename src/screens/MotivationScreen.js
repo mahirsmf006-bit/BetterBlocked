@@ -324,7 +324,7 @@ const s = StyleSheet.create({
   },
   specialCardSelected: {
     borderColor: colors.acid,
-    backgroundColor: '#1a2200',
+    backgroundColor: colors.acidBg,
     shadowColor: colors.acid,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.15,
@@ -382,7 +382,7 @@ const s = StyleSheet.create({
   catCardSelected: {
     borderColor: 'rgba(200,255,0,0.25)',
     borderLeftColor: colors.acid,
-    backgroundColor: '#141d00',
+    backgroundColor: colors.acidBg,
   },
   catIcon: {
     fontSize: 18,

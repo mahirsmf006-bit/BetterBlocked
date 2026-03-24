@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, fonts } from '../theme';
 
 const TABS = [
-  { key: 'Focus', icon: '⚡', label: 'FOCUS', route: 'Flow' },
+  { key: 'Focus', icon: '⚡', label: 'FOCUS', route: 'Flow', screen: 'Idle' },
   { key: 'Motivation', icon: '💬', label: 'MOTIVATION', route: 'Motivation' },
   { key: 'Stats', icon: '📊', label: 'STATS', route: 'MainTabs', screen: 'Analytics' },
 ];
@@ -46,12 +46,12 @@ const s = StyleSheet.create({
     right: 0,
     height: 78,
     borderTopWidth: 1,
-    borderTopColor: '#181818',
+    borderTopColor: colors.darkBorder,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingBottom: 14,
-    backgroundColor: '#09090a',
+    backgroundColor: colors.black,
     zIndex: 10,
     elevation: 10,
   },

@@ -110,22 +110,22 @@ const s = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#2a1414',
+    borderColor: colors.redBorder,
     borderRadius: 3,
-    backgroundColor: '#0e0808',
+    backgroundColor: colors.redBg,
   },
   reasonSelected: {
     borderColor: 'rgba(255,68,68,0.5)',
-    backgroundColor: '#1a0808',
+    backgroundColor: colors.redBg,
   },
   reasonText: {
     fontFamily: fonts.mono,
     fontSize: 8,
-    color: '#443333',
+    color: colors.mutedLight,
     letterSpacing: 1,
   },
   reasonTextSelected: {
-    color: '#ff4444',
+    color: colors.redBright,
   },
 
   // ── DayButton ──
@@ -133,7 +133,7 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#151515',
+    backgroundColor: colors.darkCard,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',

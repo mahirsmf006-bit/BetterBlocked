@@ -334,7 +334,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
   },
   presetSelected: {
-    backgroundColor: '#1a1f00',
+    backgroundColor: colors.acidBg,
     borderColor: colors.acid,
     borderLeftColor: colors.acid,
   },
@@ -482,7 +482,7 @@ const s = StyleSheet.create({
     gap: 12,
   },
   typeCardSelected: {
-    backgroundColor: '#1a1f00',
+    backgroundColor: colors.acidBg,
     borderColor: 'rgba(200,255,0,0.35)',
     borderLeftColor: colors.acid,
   },
@@ -523,7 +523,7 @@ const s = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: '#333333',
+    borderColor: colors.muted2,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -64,7 +64,7 @@ const s = StyleSheet.create({
     left: 16,
     right: 16,
     bottom: 16,
-    backgroundColor: '#0a0c00',
+    backgroundColor: colors.acidBgDark,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: 'rgba(200,255,0,0.1)',

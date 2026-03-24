@@ -220,7 +220,7 @@ const s = StyleSheet.create({
     zIndex: 2,
     marginHorizontal: 28,
     marginBottom: 16,
-    backgroundColor: '#1a1f00',
+    backgroundColor: colors.acidBg,
     borderWidth: 1,
     borderColor: 'rgba(200,255,0,0.3)',
     borderRadius: 4,

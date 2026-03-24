@@ -123,7 +123,7 @@ export default function IdleScreen({ navigation }) {
         </View>
         <View style={styles.statBox}>
           <Text style={styles.brokenFlame}>🔥</Text>
-          <Text style={[styles.statVal, { fontSize: 22, color: '#2e2e2e' }]}>
+          <Text style={[styles.statVal, { fontSize: 22, color: colors.mid }]}>
             0
           </Text>
           <Text style={styles.statLbl}>STREAK BROKEN</Text>
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
   },
   sessionVal: {
-    color: '#3a3a3a',
+    color: colors.mutedLight,
   },
 
   // ── Ring ──
@@ -205,21 +205,21 @@ const styles = StyleSheet.create({
   idleRingLabel: {
     fontFamily: fonts.mono,
     fontSize: 8,
-    color: '#2a2a2a',
+    color: colors.dimLight,
     letterSpacing: 4,
     textTransform: 'uppercase',
   },
   idleDashes: {
     fontFamily: fonts.bebas,
     fontSize: 44,
-    color: '#222222',
+    color: colors.dim,
     letterSpacing: 5,
     lineHeight: 44,
   },
   idleSub: {
     fontFamily: fonts.mono,
     fontSize: 7,
-    color: '#222222',
+    color: colors.dim,
     letterSpacing: 2,
     textTransform: 'uppercase',
   },
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderLeftWidth: 2,
-    borderLeftColor: '#252525',
+    borderLeftColor: colors.dark,
     padding: 12,
     borderRadius: 4,
     alignItems: 'center',

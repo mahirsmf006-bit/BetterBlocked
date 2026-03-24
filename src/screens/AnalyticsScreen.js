@@ -231,7 +231,7 @@ function BreakdownCard({ focus, dist, idle }) {
       <Text style={[s.scLbl, { marginBottom: 6 }]}>TIME BREAKDOWN</Text>
       <View style={s.bbLabels}>
         <Text style={[s.bbLabel, { color: colors.acid }]}>▪ FOCUS {focus}%</Text>
-        <Text style={[s.bbLabel, { color: '#ff2b2b', opacity: 0.8 }]}>▪ DISTRACT {dist}%</Text>
+        <Text style={[s.bbLabel, { color: colors.red, opacity: 0.8 }]}>▪ DISTRACT {dist}%</Text>
         <Text style={[s.bbLabel, { color: colors.muted }]}>▪ IDLE {idle}%</Text>
       </View>
       <View style={s.bbTrack}>
@@ -326,7 +326,7 @@ export default function AnalyticsScreen() {
               <Text style={s.legText}>FOCUS</Text>
             </View>
             <View style={s.leg}>
-              <View style={[s.legDot, { backgroundColor: '#ff2b2b', opacity: 0.7 }]} />
+              <View style={[s.legDot, { backgroundColor: colors.red, opacity: 0.7 }]} />
               <Text style={s.legText}>DISTRACTION</Text>
             </View>
           </View>
@@ -480,7 +480,7 @@ const s = StyleSheet.create({
     right: 26,
     top: 0,
     height: 1,
-    backgroundColor: '#1e1e1e',
+    backgroundColor: colors.border,
   },
   barCol: {
     flex: 1,
@@ -503,7 +503,7 @@ const s = StyleSheet.create({
   },
   barD: {
     width: '100%',
-    backgroundColor: '#ff2b2b',
+    backgroundColor: colors.red,
     opacity: 0.65,
   },
   barXlbl: {
@@ -629,7 +629,7 @@ const s = StyleSheet.create({
   },
   mbarTrack: {
     height: 3,
-    backgroundColor: '#252525',
+    backgroundColor: colors.dark,
     borderRadius: 2,
     marginTop: 8,
     overflow: 'hidden',
@@ -711,7 +711,7 @@ const s = StyleSheet.create({
   du: { backgroundColor: 'rgba(200,255,0,0.1)' },
   duText: { color: colors.acid },
   dd: { backgroundColor: 'rgba(255,43,43,0.1)' },
-  ddText: { color: '#ff2b2b' },
+  ddText: { color: colors.red },
   dn: { backgroundColor: 'rgba(90,90,90,0.2)' },
   dnText: { color: colors.muted },
 
@@ -744,7 +744,7 @@ const s = StyleSheet.create({
   },
   sdotNow: {
     borderWidth: 1.5,
-    borderColor: '#fff',
+    borderColor: colors.white,
   },
 
   // ── Breakdown ──
@@ -769,7 +769,7 @@ const s = StyleSheet.create({
     backgroundColor: colors.acid,
   },
   bbD: {
-    backgroundColor: '#ff2b2b',
+    backgroundColor: colors.red,
     opacity: 0.7,
   },
 

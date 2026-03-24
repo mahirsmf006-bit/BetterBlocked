@@ -297,7 +297,7 @@ const s = StyleSheet.create({
   },
   delBtnText: {
     fontSize: 14,
-    color: '#2a2a2a',
+    color: colors.dimLight,
     lineHeight: 16,
   },
 });

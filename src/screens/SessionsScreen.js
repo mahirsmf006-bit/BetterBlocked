@@ -46,7 +46,7 @@ function SessionCard({ session, onToggle, onDelete }) {
   const isActive = session.status === 'active';
   const isPaused = session.status === 'paused';
   const icon = isActive ? '▶' : isPaused ? '⏸' : '○';
-  const statusColor = isActive ? colors.acid : isPaused ? '#ff9500' : '#333';
+  const statusColor = isActive ? colors.acid : isPaused ? colors.orange : colors.muted2;
 
   return (
     <View
@@ -61,7 +61,7 @@ function SessionCard({ session, onToggle, onDelete }) {
         <View style={[s.sessionStatusBar, { backgroundColor: statusColor }]} />
         <View style={s.sessionInfo}>
           <Text style={s.sessionName}>{session.name}</Text>
-          <Text style={[s.sessionTime, { color: statusColor === '#333' ? colors.muted : statusColor }]}>
+          <Text style={[s.sessionTime, { color: statusColor === colors.muted2 ? colors.muted : statusColor }]}>
             {session.start} — {session.end}
           </Text>
           <View style={s.sessionTags}>
@@ -183,7 +183,7 @@ const s = StyleSheet.create({
     left: 0,
     right: 0,
     height: 220,
-    backgroundColor: '#0f1a00',
+    backgroundColor: colors.acidWash,
     opacity: 0.5,
   },
   gridOverlay: {
@@ -248,7 +248,7 @@ const s = StyleSheet.create({
 
   // ── Next hero ──
   nextHero: {
-    backgroundColor: '#0d1300',
+    backgroundColor: colors.acidBgDark,
     borderWidth: 1,
     borderColor: 'rgba(200,255,0,0.2)',
     borderLeftWidth: 3,
@@ -326,11 +326,11 @@ const s = StyleSheet.create({
   },
   sessionCardActive: {
     borderColor: 'rgba(200,255,0,0.25)',
-    backgroundColor: '#111800',
+    backgroundColor: colors.acidBgDark,
   },
   sessionCardPaused: {
-    borderColor: '#2a2400',
-    backgroundColor: '#141000',
+    borderColor: colors.orangeBorder,
+    backgroundColor: colors.orangeBg,
   },
   sessionCardInactive: {
     opacity: 0.6,
@@ -375,7 +375,7 @@ const s = StyleSheet.create({
     fontSize: 7,
     color: colors.muted,
     letterSpacing: 1,
-    backgroundColor: '#151515',
+    backgroundColor: colors.darkCard,
     paddingVertical: 2,
     paddingHorizontal: 6,
     borderRadius: 2,
@@ -391,7 +391,7 @@ const s = StyleSheet.create({
   sessionRepeat: {
     fontFamily: fonts.mono,
     fontSize: 7,
-    color: '#333',
+    color: colors.muted2,
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
@@ -405,7 +405,7 @@ const s = StyleSheet.create({
     borderRadius: 3,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#151515',
+    backgroundColor: colors.darkCard,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -421,8 +421,8 @@ const s = StyleSheet.create({
     fontSize: 13,
   },
   sessionDeleteBtn: {
-    backgroundColor: '#120808',
-    borderColor: '#2a1010',
+    backgroundColor: colors.redBg,
+    borderColor: colors.redBorder,
   },
   sessionDeleteIcon: {
     fontSize: 13,

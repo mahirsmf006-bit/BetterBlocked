@@ -82,7 +82,7 @@ const s = StyleSheet.create({
   sectionLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#222222',
+    backgroundColor: colors.dim,
   },
 
   // ── PageTitle ──
