@@ -52,7 +52,7 @@ export default function Slider({
         thumbTintColor={thumbTintColor ?? colors.acid}
         minimumTrackTintColor={minimumTrackTintColor ?? colors.acid}
         maximumTrackTintColor={
-          maximumTrackTintColor ?? (Platform.OS === 'android' ? colors.muted2 : colors.dim)
+          maximumTrackTintColor ?? (Platform.OS === 'android' ? '#333' : '#222')
         }
         {...rest}
       />

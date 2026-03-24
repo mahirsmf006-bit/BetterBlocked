@@ -119,7 +119,7 @@ const variantDefs = {
   },
   danger: {
     container: {
-      backgroundColor: colors.darkRed,
+      backgroundColor: '#0e0404',
       borderWidth: 2,
       borderColor: 'rgba(255,43,43,0.4)',
     },
@@ -127,7 +127,7 @@ const variantDefs = {
       fontFamily: fonts.bebas,
       fontSize: 20,
       letterSpacing: 2,
-      color: colors.redBright,
+      color: '#ff4444',
     },
   },
   'acid-ghost': {

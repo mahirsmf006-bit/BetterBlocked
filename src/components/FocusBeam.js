@@ -7,7 +7,6 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '../theme';
 
 // Stage configs: width, height, opacity, rotation (degrees)
 const STAGES = [
@@ -17,7 +16,7 @@ const STAGES = [
   { width: 50,  height: 340, opacity: 0.50, rotation: 90 }, // Stage 3 - Active
 ];
 
-const BEAM_COLOR = colors.acid;
+const BEAM_COLOR = '#c8ff00';
 const TIMING_CONFIG = { duration: 600, easing: Easing.inOut(Easing.ease) };
 
 export default function FocusBeam({ stage = 0 }) {

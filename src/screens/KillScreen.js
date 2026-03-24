@@ -206,7 +206,7 @@ const s = StyleSheet.create({
   eyebrow: {
     fontFamily: fonts.mono,
     fontSize: 9,
-    color: colors.redBright,
+    color: '#ff4444',
     letterSpacing: 3,
   },
   headline: {
@@ -217,7 +217,7 @@ const s = StyleSheet.create({
     lineHeight: 58 * 0.88,
   },
   headlineRed: {
-    color: colors.redBright,
+    color: '#ff4444',
   },
 
   // ── Stats ──
@@ -234,16 +234,16 @@ const s = StyleSheet.create({
     borderRadius: 4,
     padding: 12,
     paddingHorizontal: 10,
-    backgroundColor: colors.redBg,
+    backgroundColor: '#110808',
     borderWidth: 1,
-    borderColor: colors.redBorder,
+    borderColor: '#2a1010',
     borderLeftWidth: 2,
-    borderLeftColor: colors.redBright,
+    borderLeftColor: '#ff4444',
   },
   statStreak: {
-    backgroundColor: colors.orangeBg,
-    borderColor: colors.orangeBorder,
-    borderLeftColor: colors.orange,
+    backgroundColor: '#110e00',
+    borderColor: '#2a2000',
+    borderLeftColor: '#ff9500',
   },
   statVal: {
     fontFamily: fonts.bebas,
@@ -252,18 +252,18 @@ const s = StyleSheet.create({
     lineHeight: 26,
   },
   statValStreak: {
-    color: colors.orange,
+    color: '#ff9500',
   },
   statLbl: {
     fontFamily: fonts.mono,
     fontSize: 7,
-    color: colors.mutedLight,
+    color: '#554444',
     letterSpacing: 1,
     marginTop: 3,
     textTransform: 'uppercase',
   },
   statLblStreak: {
-    color: colors.mutedLight,
+    color: '#554400',
   },
 
   // ── Warning ──
@@ -272,11 +272,11 @@ const s = StyleSheet.create({
     zIndex: 2,
     marginTop: 10,
     marginHorizontal: 28,
-    backgroundColor: colors.orangeBg,
+    backgroundColor: '#110e00',
     borderWidth: 1,
     borderColor: 'rgba(255,149,0,0.25)',
     borderLeftWidth: 3,
-    borderLeftColor: colors.orange,
+    borderLeftColor: '#ff9500',
     borderRadius: 4,
     padding: 10,
     paddingHorizontal: 14,
@@ -297,7 +297,7 @@ const s = StyleSheet.create({
     lineHeight: 13,
   },
   warnBold: {
-    color: colors.orange,
+    color: '#ff9500',
     fontFamily: fonts.monoBold,
   },
 
@@ -337,7 +337,7 @@ const s = StyleSheet.create({
   killBtn: {
     width: '100%',
     paddingVertical: 15,
-    backgroundColor: colors.darkRed,
+    backgroundColor: '#0e0404',
     borderWidth: 2,
     borderColor: 'rgba(255,43,43,0.4)',
     borderRadius: 4,
@@ -357,7 +357,7 @@ const s = StyleSheet.create({
   killBtnText: {
     fontFamily: fonts.bebas,
     fontSize: 20,
-    color: colors.redBright,
+    color: '#ff4444',
     letterSpacing: 2,
   },
   killBtnTextArmed: {
@@ -366,7 +366,7 @@ const s = StyleSheet.create({
   timerLbl: {
     fontFamily: fonts.mono,
     fontSize: 8,
-    color: colors.muted2,
+    color: '#442222',
     letterSpacing: 2,
     textAlign: 'center',
     marginTop: 8,
@@ -375,6 +375,6 @@ const s = StyleSheet.create({
     color: 'rgba(255,68,68,0.45)',
   },
   timerLblReady: {
-    color: colors.redBright,
+    color: '#ff4444',
   },
 });
