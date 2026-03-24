@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "LockedIn",
+    "slug": "LockedIn",
+    "version": "1.0.0",
+    "plugins": [
+      "expo-font",
+      "expo-asset"
+    ]
+  }
+}
