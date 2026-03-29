@@ -19,4 +19,5 @@ export const fonts = {
   bebas: 'BebasNeue_400Regular',
   mono: 'SpaceMono_400Regular',
   monoBold: 'SpaceMono_700Bold',
+  test: 'Italianno_400Regular',
 };

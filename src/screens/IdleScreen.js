@@ -1,12 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   StatusBar,
   Pressable,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '../context/SessionContext';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,9 +24,11 @@ import BottomNavBar from '../components/BottomNavBar';
 import Button from '../components/ui/Button';
 import IdleRing from '../components/rings/IdleRing';
 import PulsingDot from '../components/ui/PulsingDot';
+import FlickerRing from '../components/rings/FlickerRing';
+import VerticalTicker from '../components/ui/VerticalTicker';
 
 function PulsingDashes() {
-  return <Text style={styles.idleDashes}>--:--</Text>;
+  return <Text style={[styles.idleDashes, { opacity: 0 }]}>--:--</Text>;
 }
 
 // ── Shimmer sweep for the LOCK IN button ──────────────
@@ -68,6 +72,18 @@ function ShimmerButton({ children }) {
 
 // ── Main screen ───────────────────────────────────────
 export default function IdleScreen({ navigation }) {
+  const [flickerActive, setFlickerActive] = useState(false);
+  const { isAuthorized, setAuthorized } = useSession();
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && !isAuthorized) {
+      import('react-native-device-activity')
+        .then(({ requestAuthorization }) => requestAuthorization())
+        .then(() => setAuthorized(true))
+        .catch((err) => console.warn('Screen Time auth denied:', err));
+    }
+  }, []);
+
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       {/* Grid background overlay */}
@@ -77,56 +93,89 @@ export default function IdleScreen({ navigation }) {
 
       {/* Header */}
       <View style={styles.idleHeader}>
-        <Text style={styles.timeGreeting}>
-          // GOOD MORNING — 2H FOCUSED TODAY
-        </Text>
         <Text style={styles.idleHeadline}>
           READY{'\n'}TO <Text style={styles.dim}>Focus?</Text>
         </Text>
         <Text style={styles.sessionStatus}>
-          NO ACTIVE SESSION {'  '}—{'  '}
-          <Text style={styles.sessionVal}>2H FOCUSED TODAY</Text>
+          NO ACTIVE  {'  '}—{'  '}
+
         </Text>
       </View>
 
       {/* Ring zone */}
       <View style={styles.idleRingZone}>
-        <IdleRing onPress={() => navigation.navigate('Sessions')}>
-          <Text style={styles.idleRingLabel}>NO SESSION</Text>
-          <PulsingDashes />
-          <Text style={styles.idleSub}>IDLE</Text>
-          <PulsingDot
-            color="#252525"
-            duration={1750}
-            opacityRange={[0.3, 0.7]}
-            scaleRange={[1, 1.4]}
-          />
-        </IdleRing>
+        <View style={{ width: 296, height: 296 }}>
+          <IdleRing onPress={() => navigation.navigate('Sessions')}>
+            <Text style={styles.idleRingLabel}>NO BLOCKS</Text>
+            <PulsingDashes />
+            <Text style={styles.idleSub}>IDLE</Text>
+            <PulsingDot
+              color="#252525"
+              duration={1750}
+              opacityRange={[0.3, 0.7]}
+              scaleRange={[1, 1.4]}
+            />
+          </IdleRing>
+          <FlickerRing
+            active={flickerActive}
+            onComplete={() => setFlickerActive(false)}
+          >
+            {(flickerStyle) => (
+              <View style={styles.flickerDashOverlay} pointerEvents="none">
+                <Animated.Text style={[styles.idleDashes, flickerStyle]}>
+                  --:--
+                </Animated.Text>
+              </View>
+            )}
+          </FlickerRing>
+        </View>
       </View>
 
       {/* TEMP: test button for BlockScreen */}
       <View style={styles.testBtnRow}>
-        <Button variant="acid-ghost" onPress={() => navigation.navigate('BlockScreen', { appName: 'Instagram' })}>
-          <Text>⚡ TEST BLOCK SCREEN</Text>
+        <Button variant="acid-ghost" onPress={() => navigation.navigate('Schedule')}>
+          <Text>↓ SCHEDULE A SESSION</Text>
         </Button>
       </View>
 
       {/* Stats row */}
       <View style={styles.idleStats}>
         <View style={styles.statBox}>
-          <Text style={[styles.statVal, { color: colors.white }]}>12h</Text>
-          <Text style={styles.statLbl}>THIS WEEK</Text>
+          <VerticalTicker interval={3000}>
+            <Text style={[styles.statVal, { color: colors.white }]}>12h</Text>
+            <Text style={[styles.statVal, { color: colors.white }]}>3h</Text>
+            <Text style={[styles.statVal, { color: colors.white }]}>48h</Text>
+          </VerticalTicker>
+          <VerticalTicker interval={3000}>
+            <Text style={styles.statLbl}>THIS WEEK</Text>
+            <Text style={styles.statLbl}>TODAY</Text>
+            <Text style={styles.statLbl}>ALL TIME</Text>
+          </VerticalTicker>
         </View>
         <View style={styles.statBox}>
-          <Text style={[styles.statVal, { color: colors.white }]}>6</Text>
-          <Text style={styles.statLbl}>SESSIONS WON</Text>
+          <VerticalTicker interval={3000} delay={500}>
+            <Text style={[styles.statVal, { color: colors.white }]}>6</Text>
+            <Text style={[styles.statVal, { color: colors.white }]}>2</Text>
+            <Text style={[styles.statVal, { color: colors.white }]}>34</Text>
+          </VerticalTicker>
+          <VerticalTicker interval={3000} delay={500}>
+            <Text style={styles.statLbl}>THIS WEEK</Text>
+            <Text style={styles.statLbl}>TODAY</Text>
+            <Text style={styles.statLbl}>ALL TIME</Text>
+          </VerticalTicker>
         </View>
         <View style={styles.statBox}>
           <Text style={styles.brokenFlame}>🔥</Text>
-          <Text style={[styles.statVal, { fontSize: 22, color: '#2e2e2e' }]}>
-            0
-          </Text>
-          <Text style={styles.statLbl}>STREAK BROKEN</Text>
+          <VerticalTicker interval={3000} delay={1000}>
+            <Text style={[styles.statVal, { fontSize: 22, color: '#2e2e2e' }]}>0</Text>
+            <Text style={[styles.statVal, { fontSize: 22, color: colors.white }]}>3</Text>
+            <Text style={[styles.statVal, { fontSize: 22, color: colors.white }]}>12</Text>
+          </VerticalTicker>
+          <VerticalTicker interval={3000} delay={1000}>
+            <Text style={styles.statLbl}>STREAK BROKEN</Text>
+            <Text style={styles.statLbl}>CURRENT STREAK</Text>
+            <Text style={styles.statLbl}>BEST STREAK</Text>
+          </VerticalTicker>
         </View>
       </View>
 
@@ -137,8 +186,8 @@ export default function IdleScreen({ navigation }) {
             <Text>LOCK IN NOW →</Text>
           </Button>
         </ShimmerButton>
-        <Button variant="ghost" onPress={() => navigation.navigate('Schedule')}>
-          <Text>↓ SCHEDULE A SESSION</Text>
+        <Button variant="acid-ghost" onPress={() => navigation.navigate('BlockScreen', { appName: 'Instagram' })}>
+          <Text>⚡ TEST BLOCK SCREEN</Text>
         </Button>
       </View>
 
@@ -192,9 +241,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     letterSpacing: 1.5,
   },
-  sessionVal: {
-    color: '#3a3a3a',
-  },
+ 
 
   // ── Ring ──
   idleRingZone: {
@@ -211,7 +258,7 @@ const styles = StyleSheet.create({
   },
   idleDashes: {
     fontFamily: fonts.bebas,
-    fontSize: 44,
+    fontSize: 34,
     color: '#222222',
     letterSpacing: 5,
     lineHeight: 44,
@@ -222,6 +269,11 @@ const styles = StyleSheet.create({
     color: '#222222',
     letterSpacing: 2,
     textTransform: 'uppercase',
+  },
+  flickerDashOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   // ── Test button ──
   testBtnRow: {

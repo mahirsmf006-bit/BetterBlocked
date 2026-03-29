@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   Pressable,
+  Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
@@ -13,6 +15,8 @@ import BackButton from '../components/ui/BackButton';
 import { DayButton } from '../components/ui/Chips';
 import RadioGroup from '../components/ui/RadioGroup';
 import CheckGroup from '../components/ui/CheckGroup';
+import TimePickerSheet from '../components/ui/TimePickerSheet';
+import { useSession } from '../context/SessionContext';
 
 // ── Data ─────────────────────────────────────────────
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -42,10 +46,56 @@ function RepeatOption({ name, desc, selected, onPress }) {
 }
 
 // ── Main screen ──────────────────────────────────────
+// ── Duration calc ────────────────────────────────────
+function calcDur(slot) {
+  let startMin = (slot.start.h % 12) * 60 + slot.start.m + (slot.start.p === 'PM' ? 720 : 0);
+  let endMin = (slot.end.h % 12) * 60 + slot.end.m + (slot.end.p === 'PM' ? 720 : 0);
+  if (endMin <= startMin) endMin += 1440;
+  const diff = endMin - startMin;
+  const hrs = Math.floor(diff / 60);
+  const mins = diff % 60;
+  if (hrs > 0 && mins > 0) return `${hrs} HR ${mins} MIN`;
+  if (hrs > 0) return `${hrs} HRS`;
+  return `${mins} MIN`;
+}
+
+const DEFAULT_SLOT = { start: { h: 8, m: 0, p: 'AM' }, end: { h: 5, m: 0, p: 'PM' } };
+
 export default function ScheduleScreen({ navigation }) {
+  const { familyActivitySelection } = useSession();
   const [allDay, setAllDay] = useState(false);
   const [activeDays, setActiveDays] = useState([2, 3]); // Tue, Wed
   const [repeat, setRepeat] = useState('weekly');
+  const [slots, setSlots] = useState([{ ...DEFAULT_SLOT }]);
+
+  // Picker state
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState({ slotIdx: 0, which: 'start' });
+
+  const openPicker = useCallback((slotIdx, which) => {
+    setPickerTarget({ slotIdx, which });
+    setPickerVisible(true);
+  }, []);
+
+  const confirmPicker = useCallback((val) => {
+    setSlots((prev) => {
+      const next = [...prev];
+      next[pickerTarget.slotIdx] = {
+        ...next[pickerTarget.slotIdx],
+        [pickerTarget.which]: val,
+      };
+      return next;
+    });
+    setPickerVisible(false);
+  }, [pickerTarget]);
+
+  const addSlot = useCallback(() => {
+    setSlots((prev) => [...prev, { start: { h: 9, m: 0, p: 'AM' }, end: { h: 6, m: 0, p: 'PM' } }]);
+  }, []);
+
+  const removeSlot = useCallback((idx) => {
+    setSlots((prev) => prev.filter((_, i) => i !== idx));
+  }, []);
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -85,21 +135,30 @@ export default function ScheduleScreen({ navigation }) {
           </View>
 
           <View style={[s.timeRows, allDay && s.timeRowsDisabled]}>
-            <View style={s.timeRow}>
-              <View style={s.timeBtn}>
-                <Text style={s.timeVal}>8:00</Text>
-                <Text style={s.timePeriod}>AM</Text>
+            {slots.map((slot, i) => (
+              <View key={i}>
+                <View style={s.timeRow}>
+                  <Pressable style={s.timeBtn} onPress={() => openPicker(i, 'start')} disabled={allDay}>
+                    <Text style={s.timeVal}>{slot.start.h}:{String(slot.start.m).padStart(2, '0')}</Text>
+                    <Text style={s.timePeriod}>{slot.start.p}</Text>
+                  </Pressable>
+                  <Text style={s.timeSep}>—</Text>
+                  <Pressable style={s.timeBtn} onPress={() => openPicker(i, 'end')} disabled={allDay}>
+                    <Text style={s.timeVal}>{slot.end.h}:{String(slot.end.m).padStart(2, '0')}</Text>
+                    <Text style={s.timePeriod}>{slot.end.p}</Text>
+                  </Pressable>
+                  {slots.length > 1 && (
+                    <Pressable onPress={() => removeSlot(i)} style={s.removeSlot} hitSlop={8}>
+                      <Text style={s.removeSlotText}>✕</Text>
+                    </Pressable>
+                  )}
+                </View>
+                <Text style={s.durationBadge}>{calcDur(slot)}</Text>
               </View>
-              <Text style={s.timeSep}>—</Text>
-              <View style={s.timeBtn}>
-                <Text style={s.timeVal}>5:00</Text>
-                <Text style={s.timePeriod}>PM</Text>
-              </View>
-            </View>
-            <Text style={s.durationBadge}>9 HRS</Text>
+            ))}
           </View>
 
-          <Pressable style={s.addTimeBtn}>
+          <Pressable style={s.addTimeBtn} onPress={addSlot}>
             <Text style={s.addTimeBtnText}>
               <Text style={s.addTimePlus}>+</Text> ADD TIME SLOT
             </Text>
@@ -153,10 +212,53 @@ export default function ScheduleScreen({ navigation }) {
 
       {/* Save bar */}
       <View style={s.saveBar}>
-        <Button variant="primary" onPress={() => navigation.goBack()}>
+        <Button variant="primary" onPress={() => {
+          if (Platform.OS === 'ios' && familyActivitySelection) {
+            import('react-native-device-activity')
+              .then(({ startMonitoring }) => {
+                slots.forEach((slot, i) => {
+                  const startHour = (slot.start.h % 12) + (slot.start.p === 'PM' ? 12 : 0);
+                  const endHour = (slot.end.h % 12) + (slot.end.p === 'PM' ? 12 : 0);
+                  const activityName = `lockedin-schedule-${i}-${Date.now()}`;
+
+                  startMonitoring(
+                    activityName,
+                    {
+                      intervalStart: { hour: startHour, minute: slot.start.m, second: 0 },
+                      intervalEnd: { hour: endHour, minute: slot.end.m, second: 0 },
+                      repeats: repeat !== 'once',
+                    },
+                    [
+                      {
+                        eventName: `${activityName}-block`,
+                        familyActivitySelection,
+                        threshold: { minute: 0 },
+                      },
+                    ],
+                  );
+                });
+              })
+              .catch((err) => console.warn('Failed to start scheduled monitoring:', err));
+          } else if (Platform.OS === 'ios' && !familyActivitySelection) {
+            Alert.alert('No apps selected', 'Go to Block screen first to select which apps to block.');
+            return;
+          }
+          navigation.goBack();
+        }}>
           <Text>SAVE SCHEDULE →</Text>
         </Button>
       </View>
+
+      {/* Time picker bottom sheet */}
+      <TimePickerSheet
+        visible={pickerVisible}
+        onClose={() => setPickerVisible(false)}
+        onConfirm={confirmPicker}
+        value={slots[pickerTarget.slotIdx]?.[pickerTarget.which] ?? { h: 8, m: 0, p: 'AM' }}
+        which={pickerTarget.which}
+        slotIndex={pickerTarget.slotIdx}
+        otherEnd={slots[pickerTarget.slotIdx]?.[pickerTarget.which === 'start' ? 'end' : 'start']}
+      />
     </SafeAreaView>
   );
 }
@@ -339,6 +441,14 @@ const s = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 16,
     paddingBottom: 10,
+  },
+  removeSlot: {
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+  },
+  removeSlotText: {
+    fontSize: 16,
+    color: colors.muted,
   },
   addTimeBtn: {
     alignItems: 'center',

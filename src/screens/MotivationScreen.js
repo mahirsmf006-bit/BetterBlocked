@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -13,69 +13,29 @@ import { colors, fonts } from '../theme';
 import BottomNavBar from '../components/BottomNavBar';
 import Button from '../components/ui/Button';
 import BackButton from '../components/ui/BackButton';
-import RadioGroup from '../components/ui/RadioGroup';
 import { SectionLabel } from '../components/ui/Typography';
 import QUOTES, { CATEGORIES } from '../data/motivationQuotes';
-import { getCustomQuotes } from './CustomQuoteScreen';
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-// ── Square checkbox matching BlockerScreen ──────────
-function SquareCheck({ checked, onPress }) {
+// ── Special card (CUSTOM only) ───────────────────────
+function SpecialCard({ icon, label, desc, onPress }) {
   return (
-    <Pressable
-      style={[s.check, checked && s.checkChecked]}
-      onPress={onPress}
-      hitSlop={8}
-    >
-      {checked && <Text style={s.checkMark}>✓</Text>}
-    </Pressable>
-  );
-}
-
-// ── Special card (RANDOMIZE / CUSTOM / SAVED) ──────
-// Tap card body → direct action, tap checkbox → select (single)
-function SpecialCard({ icon, label, desc, onCardPress, selected, onSelect }) {
-  return (
-    <Pressable
-      style={[s.specialCard, selected && s.specialCardSelected]}
-      onPress={onCardPress}
-    >
+    <Pressable style={s.specialCard} onPress={onPress}>
       <Text style={s.specialIcon}>{icon}</Text>
-      <Text style={[s.specialName, selected && s.specialNameSelected]}>{label}</Text>
-      <Text style={[s.specialDesc, selected && s.specialDescSelected]}>{desc}</Text>
-      <View style={s.specialCheckWrap}>
-        <SquareCheck
-          checked={selected}
-          onPress={(e) => { e?.stopPropagation?.(); onSelect(); }}
-        />
-      </View>
+      <Text style={s.specialName}>{label}</Text>
+      <Text style={s.specialDesc}>{desc}</Text>
     </Pressable>
   );
 }
 
 // ── Category card ───────────────────────────────────
-// RadioGroup injects `selected` + `onPress` (the select handler).
-// We route `onPress` to the checkbox only; card body uses `onCardPress`.
-function CategoryCard({ icon, label, count, selected, onPress, onCardPress }) {
+function CategoryCard({ icon, label, count, onPress }) {
   return (
-    <Pressable style={[s.catCard, selected && s.catCardSelected]} onPress={onCardPress}>
+    <Pressable style={s.catCard} onPress={onPress}>
       <Text style={s.catIcon}>{icon}</Text>
       <View style={s.catInfo}>
         <Text style={s.catName}>{label}</Text>
-        <Text style={[s.catMeta, selected && s.catMetaSelected]}>{count} QUOTES</Text>
+        <Text style={s.catMeta}>{count} QUOTES</Text>
       </View>
-      <SquareCheck
-        checked={selected}
-        onPress={(e) => { e?.stopPropagation?.(); onPress?.(); }}
-      />
     </Pressable>
   );
 }
@@ -83,22 +43,6 @@ function CategoryCard({ icon, label, count, selected, onPress, onCardPress }) {
 // ── Main screen ─────────────────────────────────────
 export default function MotivationScreen({ navigation, route }) {
   const inFlow = route.params?.inFlow === true;
-
-  // Single selection across all cards — specials + categories
-  const [selectedKey, setSelectedKey] = useState(null);
-
-  const hasSelection = selectedKey !== null;
-
-  // When a special is selected via checkbox, it sets selectedKey directly.
-  // RadioGroup also writes to selectedKey via onChange.
-  // Since special keys (randomize/custom/saved) don't match any category
-  // groupValue, the RadioGroup automatically deselects.
-
-  const selectSpecial = useCallback((key) => {
-    setSelectedKey((prev) => (prev === key ? null : key));
-  }, []);
-
-  // ── Card body tap handlers (navigate to BlockScreen) ──
 
   const openCategory = useCallback((key, label) => {
     const quotes = [...QUOTES[key]];
@@ -108,29 +52,9 @@ export default function MotivationScreen({ navigation, route }) {
     });
   }, [navigation]);
 
-  const openRandom = useCallback(() => {
-    const all = Object.values(QUOTES).flat();
-    const quotes = shuffle(all).slice(0, 50);
-    navigation.navigate('Flow', {
-      screen: 'BlockScreen',
-      params: { quotes, categoryName: 'RANDOM' },
-    });
-  }, [navigation]);
-
   const openCustom = useCallback(() => {
     navigation.navigate('CustomQuotes');
   }, [navigation]);
-
-  const openSaved = useCallback(() => {
-    const saved = getCustomQuotes();
-    if (saved.length === 0) return;
-    navigation.navigate('Flow', {
-      screen: 'BlockScreen',
-      params: { quotes: [...saved], categoryName: 'SAVED' },
-    });
-  }, [navigation]);
-
-  const savedCount = getCustomQuotes().length;
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -142,7 +66,6 @@ export default function MotivationScreen({ navigation, route }) {
         {inFlow && (
           <BackButton onPress={() => navigation.goBack()} style={{ marginBottom: 12 }} />
         )}
-        <Text style={s.eyebrow}>// FUEL YOUR SESSION</Text>
         <Text style={s.title}>
           MOTIV<Text style={s.titleAccent}>ATION.</Text>
         </Text>
@@ -155,50 +78,31 @@ export default function MotivationScreen({ navigation, route }) {
         contentContainerStyle={{ paddingBottom: inFlow ? 120 : 100 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Special row — manual single-select */}
+        {/* Custom card */}
         <View style={s.specialRow}>
-          <SpecialCard
-            icon="🎲"
-            label="RANDOMIZE"
-            desc={'Mix all\ncategories'}
-            onCardPress={openRandom}
-            selected={selectedKey === 'randomize'}
-            onSelect={() => selectSpecial('randomize')}
-          />
           <SpecialCard
             icon="✏️"
             label="CUSTOM"
             desc={'Your own\nquotes'}
-            onCardPress={openCustom}
-            selected={selectedKey === 'custom'}
-            onSelect={() => selectSpecial('custom')}
-          />
-          <SpecialCard
-            icon="🔖"
-            label="SAVED"
-            desc={`${savedCount} QUOTES`}
-            onCardPress={openSaved}
-            selected={selectedKey === 'saved'}
-            onSelect={() => selectSpecial('saved')}
+            onPress={openCustom}
           />
         </View>
 
         {/* Section label */}
         <SectionLabel label="CATEGORIES" />
 
-        {/* Category list — RadioGroup for single select */}
-        <RadioGroup value={selectedKey} onChange={setSelectedKey} style={s.catList}>
+        {/* Category list */}
+        <View style={s.catList}>
           {CATEGORIES.map((cat) => (
             <CategoryCard
               key={cat.key}
-              groupValue={cat.key}
               icon={cat.icon}
               label={cat.label}
               count={cat.count}
-              onCardPress={() => openCategory(cat.key, cat.label)}
+              onPress={() => openCategory(cat.key, cat.label)}
             />
           ))}
-        </RadioGroup>
+        </View>
       </ScrollView>
 
       {/* Bottom CTA — only in flow */}
@@ -214,7 +118,6 @@ export default function MotivationScreen({ navigation, route }) {
             <Button
               variant="primary"
               onPress={() => navigation.navigate('Duration')}
-              disabled={!hasSelection}
             >
               <Text>SAVE & PROCEED →</Text>
             </Button>
@@ -249,13 +152,6 @@ const s = StyleSheet.create({
   headerStandalone: {
     paddingTop: 18,
   },
-  eyebrow: {
-    fontFamily: fonts.mono,
-    fontSize: 9,
-    color: 'rgba(200,255,0,0.4)',
-    letterSpacing: 3,
-    marginBottom: 8,
-  },
   title: {
     fontFamily: fonts.bebas,
     fontSize: 52,
@@ -282,32 +178,7 @@ const s = StyleSheet.create({
     paddingTop: 14,
   },
 
-  // ── Square checkbox (matches BlockerScreen) ──
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: 3,
-    borderWidth: 1.5,
-    borderColor: colors.muted2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkChecked: {
-    backgroundColor: colors.acid,
-    borderColor: colors.acid,
-    shadowColor: colors.acid,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  checkMark: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.black,
-  },
-
-  // ── Special cards ──
+  // ── Special card ──
   specialRow: {
     flexDirection: 'row',
     gap: 10,
@@ -322,15 +193,6 @@ const s = StyleSheet.create({
     padding: 15,
     paddingHorizontal: 14,
   },
-  specialCardSelected: {
-    borderColor: colors.acid,
-    backgroundColor: '#1a2200',
-    shadowColor: colors.acid,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 14,
-    elevation: 4,
-  },
   specialIcon: {
     fontSize: 22,
     marginBottom: 7,
@@ -342,9 +204,6 @@ const s = StyleSheet.create({
     letterSpacing: 2,
     lineHeight: 18,
   },
-  specialNameSelected: {
-    color: colors.acid,
-  },
   specialDesc: {
     fontFamily: fonts.mono,
     fontSize: 7,
@@ -352,14 +211,6 @@ const s = StyleSheet.create({
     letterSpacing: 1,
     marginTop: 4,
     lineHeight: 11,
-  },
-  specialDescSelected: {
-    color: 'rgba(200,255,0,0.4)',
-  },
-  specialCheckWrap: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
   },
 
   // ── Category cards ──
@@ -378,11 +229,6 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 13,
-  },
-  catCardSelected: {
-    borderColor: 'rgba(200,255,0,0.25)',
-    borderLeftColor: colors.acid,
-    backgroundColor: '#141d00',
   },
   catIcon: {
     fontSize: 18,
@@ -405,9 +251,6 @@ const s = StyleSheet.create({
     color: colors.muted,
     letterSpacing: 1,
     marginTop: 2,
-  },
-  catMetaSelected: {
-    color: 'rgba(200,255,0,0.4)',
   },
 
   // ── Bottom CTA ──

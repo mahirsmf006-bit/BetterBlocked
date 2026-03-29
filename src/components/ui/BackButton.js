@@ -22,7 +22,7 @@ const s = StyleSheet.create({
   },
   text: {
     fontFamily: fonts.mono,
-    fontSize: 10,
+    fontSize: 12,
     color: colors.muted,
     letterSpacing: 2,
   },

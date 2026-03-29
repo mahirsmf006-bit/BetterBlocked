@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
 import Button from '../components/ui/Button';
 import { ReasonChip } from '../components/ui/Chips';
 import { SectionLabel } from '../components/ui/Typography';
 import PulsingDot from '../components/ui/PulsingDot';
+import { useSession } from '../context/SessionContext';
 
 // ── Data ─────────────────────────────────────────────
 const REASONS = [
@@ -21,6 +22,7 @@ const CONFIRM_SECONDS = 30;
 
 // ── Main screen ──────────────────────────────────────
 export default function KillScreen({ navigation }) {
+  const { monitoringActivityName, endSession } = useSession();
   const [selectedReason, setSelectedReason] = useState(null);
   const [counting, setCounting] = useState(false);
   const [countdown, setCountdown] = useState(CONFIRM_SECONDS);
@@ -59,6 +61,13 @@ export default function KillScreen({ navigation }) {
 
   const handleAbandon = () => {
     if (armed) {
+      // Stop app blocking
+      if (Platform.OS === 'ios' && monitoringActivityName) {
+        import('react-native-device-activity')
+          .then(({ stopMonitoring }) => stopMonitoring(monitoringActivityName))
+          .catch((err) => console.warn('Failed to stop monitoring:', err));
+        endSession();
+      }
       navigation.popToTop();
     } else if (counting) {
       resetAll();

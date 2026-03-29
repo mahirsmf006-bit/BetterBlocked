@@ -9,3 +9,4 @@ export { default as AnalyticsScreen } from './AnalyticsScreen';
 export { default as BlockScreen } from './BlockScreen';
 export { default as MotivationScreen } from './MotivationScreen';
 export { default as CustomQuoteScreen } from './CustomQuoteScreen';
+export { default as LockInTransition } from './LockInTransition';

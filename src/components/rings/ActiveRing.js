@@ -5,7 +5,7 @@ import { colors } from '../../theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const RING_R = 120;
+const RING_R = 140;
 const CIRCUMFERENCE = 2 * Math.PI * RING_R;
 
 /**
@@ -18,18 +18,18 @@ export default function ActiveRing({ animatedOffset, children }) {
   return (
     <View style={s.ringWrap}>
       <View style={s.svgWrap}>
-        <Svg viewBox="0 0 260 260" width={260} height={260}>
+        <Svg viewBox="0 0 296 296" width={296} height={296}>
           <Circle
-            cx={130}
-            cy={130}
+            cx={148}
+            cy={148}
             r={RING_R}
             fill="none"
             stroke="#1e1e1e"
             strokeWidth={6}
           />
           <AnimatedCircle
-            cx={130}
-            cy={130}
+            cx={148}
+            cy={148}
             r={RING_R}
             fill="none"
             stroke={colors.acid}
@@ -51,8 +51,8 @@ export { RING_R, CIRCUMFERENCE };
 
 const s = StyleSheet.create({
   ringWrap: {
-    width: 260,
-    height: 260,
+    width: 296,
+    height: 296,
   },
   svgWrap: {
     ...StyleSheet.absoluteFillObject,
@@ -60,10 +60,10 @@ const s = StyleSheet.create({
   },
   ringInner: {
     position: 'absolute',
-    top: 16,
-    left: 16,
-    right: 16,
-    bottom: 16,
+    top: 20,
+    left: 20,
+    right: 20,
+    bottom: 20,
     backgroundColor: '#0a0c00',
     borderRadius: 999,
     borderWidth: 1,

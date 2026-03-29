@@ -1,6 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useCallback, useRef } from 'react';
-import { View } from 'react-native';
+import React, { useCallback } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -11,46 +10,9 @@ import {
 } from '@expo-google-fonts/space-mono';
 import * as SplashScreen from 'expo-splash-screen';
 import { RootNavigator } from './src/navigation';
-import { FlowProvider, useFlow } from './src/context/FlowContext';
-import FocusBeam from './src/components/FocusBeam';
+import { SessionProvider } from './src/context/SessionContext';
 
 SplashScreen.preventAutoHideAsync();
-
-const STAGE_MAP = {
-  Idle: 0,
-  Blocker: 1,
-  Duration: 2,
-  Active: 3,
-};
-
-function getActiveRouteName(state) {
-  if (!state) return null;
-  const route = state.routes[state.index];
-  if (route.state) return getActiveRouteName(route.state);
-  return route.name;
-}
-
-function AppInner() {
-  const { currentStage, setStage } = useFlow();
-  const stageRef = useRef(currentStage);
-
-  const handleStateChange = useCallback((state) => {
-    const name = getActiveRouteName(state);
-    if (name && name in STAGE_MAP) {
-      stageRef.current = STAGE_MAP[name];
-      setStage(STAGE_MAP[name]);
-    }
-  }, [setStage]);
-
-  return (
-    <View style={{ flex: 1 }}>
-      <FocusBeam stage={currentStage} />
-      <NavigationContainer onStateChange={handleStateChange}>
-        <RootNavigator />
-      </NavigationContainer>
-    </View>
-  );
-}
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -70,9 +32,11 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <SafeAreaProvider>
-        <FlowProvider>
-          <AppInner />
-        </FlowProvider>
+        <SessionProvider>
+          <NavigationContainer>
+            <RootNavigator />
+          </NavigationContainer>
+        </SessionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

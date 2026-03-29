@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Dimensions, Platform } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, Platform, Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -44,7 +44,7 @@ function BouncingArrow() {
   );
 }
 
-export default function QuoteCard({ item, index, total }) {
+export default function QuoteCard({ item, index, total, onSelect }) {
   const counter = String(index + 1).padStart(2, '0');
   const totalStr = String(total).padStart(2, '0');
 
@@ -63,6 +63,10 @@ export default function QuoteCard({ item, index, total }) {
       <View style={s.tagChip}>
         <Text style={s.tagText}>{item.tag}</Text>
       </View>
+
+      <Pressable style={s.selectBtn} onPress={() => onSelect?.(item)} hitSlop={8}>
+        <Text style={s.selectText}>SELECT →</Text>
+      </Pressable>
 
       {index === 0 && <BouncingArrow />}
     </View>
@@ -87,10 +91,11 @@ const s = StyleSheet.create({
     textTransform: 'uppercase',
   },
   quoteText: {
-    fontFamily: serifFont,
-    fontSize: 30,
-    fontStyle: 'italic',
+    fontFamily: fonts.bebas,
+    fontSize: 40,
+   
     color: colors.acid,
+  
     lineHeight: 30 * 1.3,
     marginBottom: 28,
   },
@@ -122,6 +127,22 @@ const s = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 7,
     color: colors.muted,
+    letterSpacing: 2,
+  },
+  selectBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 16,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(200,255,0,0.15)',
+    borderRadius: 3,
+    backgroundColor: 'rgba(200,255,0,0.05)',
+  },
+  selectText: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    color: colors.acid,
     letterSpacing: 2,
   },
   arrowWrap: {
