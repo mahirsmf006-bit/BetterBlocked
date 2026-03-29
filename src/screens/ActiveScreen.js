@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   StatusBar,
-  Platform,
+  Pressable,
   Animated as RNAnimated,
   Easing as RNEasing,
 } from 'react-native';
@@ -13,7 +13,6 @@ import { colors, fonts } from '../theme';
 import BottomNavBar from '../components/BottomNavBar';
 import ActiveRing, { CIRCUMFERENCE } from '../components/rings/ActiveRing';
 import PulsingDot from '../components/ui/PulsingDot';
-import { useSession } from '../context/SessionContext';
 
 /* ── Helpers ─────────────────────────────────────────── */
 function formatTime(secs) {
@@ -34,7 +33,6 @@ export default function ActiveScreen({ navigation, route }) {
   const totalSeconds = route.params?.durationSeconds ?? 45 * 60;
   const remainingRef = useRef(totalSeconds);
   const [displayTime, setDisplayTime] = useState(formatTime(totalSeconds));
-  const { monitoringActivityName, endSession } = useSession();
 
   // Start empty (offset = CIRCUMFERENCE means no stroke visible), fill to 0, then drain
   const animOffset = useRef(new RNAnimated.Value(CIRCUMFERENCE)).current;
@@ -63,15 +61,6 @@ export default function ActiveScreen({ navigation, route }) {
         remainingRef.current = 0;
         clearInterval(intervalId);
         setDisplayTime(formatTime(0));
-
-        // Stop app blocking
-        if (Platform.OS === 'ios' && monitoringActivityName) {
-          import('react-native-device-activity')
-            .then(({ stopMonitoring }) => stopMonitoring(monitoringActivityName))
-            .catch((err) => console.warn('Failed to stop monitoring:', err));
-          endSession();
-        }
-
         navigation.navigate('Idle');
         return;
       }
@@ -94,10 +83,17 @@ export default function ActiveScreen({ navigation, route }) {
 
       {/* Header */}
       <View style={s.header}>
+        <Pressable
+          style={s.streakBadge}
+          onPress={() => navigation.navigate('Kill')}
+        >
+          <Text style={s.streakBadgeText}>🔥 SESSION ACTIVE</Text>
+        </Pressable>
         <View style={{ marginTop: 12 }}>
           <Text style={s.headline}>
             YOU'RE{'\n'}<Text style={s.headlineAccent}>LOCKED IN.</Text>
           </Text>
+          <Text style={s.sub}>// SOCIAL MEDIA + GAMES BLOCKED</Text>
         </View>
       </View>
 
@@ -156,7 +152,7 @@ const s = StyleSheet.create({
   header: {
     position: 'relative',
     zIndex: 2,
-    paddingTop: 52,
+    paddingTop: 8,
     paddingHorizontal: 28,
   },
   streakBadge: {
@@ -166,6 +162,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 2,
     marginBottom: 16,
+  },
+  streakBadgeText: {
+    fontFamily: fonts.monoBold,
+    fontSize: 10,
+    color: colors.black,
+    letterSpacing: 1,
   },
   headline: {
     fontFamily: fonts.bebas,

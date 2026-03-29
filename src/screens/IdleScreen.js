@@ -5,10 +5,8 @@ import {
   StyleSheet,
   StatusBar,
   Pressable,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSession } from '../context/SessionContext';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -73,16 +71,6 @@ function ShimmerButton({ children }) {
 // ── Main screen ───────────────────────────────────────
 export default function IdleScreen({ navigation }) {
   const [flickerActive, setFlickerActive] = useState(false);
-  const { isAuthorized, setAuthorized } = useSession();
-
-  useEffect(() => {
-    if (Platform.OS === 'ios' && !isAuthorized) {
-      import('react-native-device-activity')
-        .then(({ requestAuthorization }) => requestAuthorization())
-        .then(() => setAuthorized(true))
-        .catch((err) => console.warn('Screen Time auth denied:', err));
-    }
-  }, []);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>

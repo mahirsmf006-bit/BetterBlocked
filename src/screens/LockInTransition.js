@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
 import IdleRing from '../components/rings/IdleRing';
 import FlickerRing from '../components/rings/FlickerRing';
 import Animated from 'react-native-reanimated';
-import { useSession } from '../context/SessionContext';
 
 /**
  * Cinematic transition shown after tapping "LOCK IN".
@@ -18,7 +17,6 @@ import { useSession } from '../context/SessionContext';
 export default function LockInTransition({ navigation, route }) {
   const durationSeconds = route.params?.durationSeconds ?? 45 * 60;
   const [flickerActive, setFlickerActive] = useState(false);
-  const { familyActivitySelection, startSession } = useSession();
 
   // Trigger flicker immediately on mount
   useEffect(() => {
@@ -29,43 +27,6 @@ export default function LockInTransition({ navigation, route }) {
 
   const handleFlickerComplete = () => {
     setFlickerActive(false);
-
-    // Start app blocking on iOS if a selection was made
-    if (Platform.OS === 'ios' && familyActivitySelection) {
-      const activityName = `lockedin-${Date.now()}`;
-      const now = new Date();
-      const end = new Date(now.getTime() + durationSeconds * 1000);
-
-      import('react-native-device-activity')
-        .then(({ startMonitoring }) => {
-          startMonitoring(
-            activityName,
-            {
-              intervalStart: {
-                hour: now.getHours(),
-                minute: now.getMinutes(),
-                second: now.getSeconds(),
-              },
-              intervalEnd: {
-                hour: end.getHours(),
-                minute: end.getMinutes(),
-                second: end.getSeconds(),
-              },
-              repeats: false,
-            },
-            [
-              {
-                eventName: `${activityName}-block`,
-                familyActivitySelection,
-                threshold: { minute: 0 },
-              },
-            ],
-          );
-          startSession(activityName);
-        })
-        .catch((err) => console.warn('Failed to start monitoring:', err));
-    }
-
     // Brief pause after flicker, then navigate to Active
     setTimeout(() => {
       navigation.replace('Active', { durationSeconds });
