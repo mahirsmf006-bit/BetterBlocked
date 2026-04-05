@@ -12,3 +12,6 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# App blocker native module
+-keep class com.lockedin.appblocker.** { *; }

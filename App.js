@@ -10,6 +10,7 @@ import {
 } from '@expo-google-fonts/space-mono';
 import * as SplashScreen from 'expo-splash-screen';
 import { RootNavigator } from './src/navigation';
+import { SessionProvider } from './src/context/SessionContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -31,9 +32,11 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
       <SafeAreaProvider>
-        <NavigationContainer>
-          <RootNavigator />
-        </NavigationContainer>
+        <SessionProvider>
+          <NavigationContainer>
+            <RootNavigator />
+          </NavigationContainer>
+        </SessionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

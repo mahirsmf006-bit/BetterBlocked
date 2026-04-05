@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   StatusBar,
   Pressable,
+  AppState,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
@@ -24,6 +26,7 @@ import IdleRing from '../components/rings/IdleRing';
 import PulsingDot from '../components/ui/PulsingDot';
 import FlickerRing from '../components/rings/FlickerRing';
 import VerticalTicker from '../components/ui/VerticalTicker';
+import { useSession } from '../context/SessionContext';
 
 function PulsingDashes() {
   return <Text style={[styles.idleDashes, { opacity: 0 }]}>--:--</Text>;
@@ -71,6 +74,23 @@ function ShimmerButton({ children }) {
 // ── Main screen ───────────────────────────────────────
 export default function IdleScreen({ navigation }) {
   const [flickerActive, setFlickerActive] = useState(false);
+  const { authStatus, requestAuthorization } = useSession();
+
+  // Request authorization on first launch
+  useEffect(() => {
+    if (authStatus === 'notDetermined' || authStatus === 'needsPermissions') {
+      requestAuthorization();
+    }
+  }, [authStatus]);
+
+  // Re-check Android permissions when returning from Settings
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') requestAuthorization();
+    });
+    return () => sub.remove();
+  }, [requestAuthorization]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>

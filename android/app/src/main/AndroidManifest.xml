@@ -10,12 +10,23 @@
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" tools:replace="android:maxSdkVersion"/>
   <!-- END OPTIONAL PERMISSIONS -->
 
+  <!-- App blocker permissions -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
   <queries>
     <!-- Support checking for http(s) links via the Linking API -->
     <intent>
       <action android:name="android.intent.action.VIEW" />
       <category android:name="android.intent.category.BROWSABLE" />
       <data android:scheme="https" />
+    </intent>
+    <!-- Query launchable apps for the app picker -->
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
     </intent>
   </queries>
 
@@ -26,5 +37,24 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
+
+    <!-- App blocker foreground service -->
+    <service
+      android:name=".appblocker.AppBlockerService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="App blocking for focus sessions"/>
+    </service>
+
+    <!-- Shield overlay activity -->
+    <activity
+      android:name=".appblocker.BlockerActivity"
+      android:exported="false"
+      android:taskAffinity=""
+      android:launchMode="singleInstance"
+      android:excludeFromRecents="true"
+      android:theme="@style/AppTheme"/>
   </application>
 </manifest>

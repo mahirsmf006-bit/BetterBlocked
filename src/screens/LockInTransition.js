@@ -5,6 +5,8 @@ import { colors, fonts } from '../theme';
 import IdleRing from '../components/rings/IdleRing';
 import FlickerRing from '../components/rings/FlickerRing';
 import Animated from 'react-native-reanimated';
+import { useSession } from '../context/SessionContext';
+import { startBlocking } from '../services/screenTime';
 
 /**
  * Cinematic transition shown after tapping "LOCK IN".
@@ -17,6 +19,7 @@ import Animated from 'react-native-reanimated';
 export default function LockInTransition({ navigation, route }) {
   const durationSeconds = route.params?.durationSeconds ?? 45 * 60;
   const [flickerActive, setFlickerActive] = useState(false);
+  const { selectionToken, motivationQuote, setActivityName, setIsBlocking, blockedPackages } = useSession();
 
   // Trigger flicker immediately on mount
   useEffect(() => {
@@ -25,8 +28,19 @@ export default function LockInTransition({ navigation, route }) {
     return () => clearTimeout(t);
   }, []);
 
-  const handleFlickerComplete = () => {
+  const handleFlickerComplete = async () => {
     setFlickerActive(false);
+
+    // Start blocking selected apps
+    const name = `lockedin_${Date.now()}`;
+    setActivityName(name);
+    try {
+      await startBlocking({ selectionToken, durationSeconds, motivationQuote, activityName: name, blockedPackages });
+      setIsBlocking(true);
+    } catch (e) {
+      console.warn('Failed to start blocking:', e);
+    }
+
     // Brief pause after flicker, then navigate to Active
     setTimeout(() => {
       navigation.replace('Active', { durationSeconds });

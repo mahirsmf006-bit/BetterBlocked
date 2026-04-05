@@ -15,6 +15,7 @@ import Button from '../components/ui/Button';
 import BackButton from '../components/ui/BackButton';
 import { SectionLabel } from '../components/ui/Typography';
 import QUOTES, { CATEGORIES } from '../data/motivationQuotes';
+import { useSession } from '../context/SessionContext';
 
 // ── Special card (CUSTOM only) ───────────────────────
 function SpecialCard({ icon, label, desc, onPress }) {
@@ -43,6 +44,7 @@ function CategoryCard({ icon, label, count, onPress }) {
 // ── Main screen ─────────────────────────────────────
 export default function MotivationScreen({ navigation, route }) {
   const inFlow = route.params?.inFlow === true;
+  const { setMotivationQuote } = useSession();
 
   const openCategory = useCallback((key, label) => {
     const quotes = [...QUOTES[key]];
@@ -117,7 +119,16 @@ export default function MotivationScreen({ navigation, route }) {
           <View style={s.bottomCtaInner}>
             <Button
               variant="primary"
-              onPress={() => navigation.navigate('Duration')}
+              onPress={() => {
+                // Pick a random quote from all categories for the shield overlay
+                const allQuotes = Object.values(QUOTES).flat();
+                const pick = allQuotes.length > 0
+                  ? allQuotes[Math.floor(Math.random() * allQuotes.length)]
+                  : null;
+                const randomQuote = pick ? `${pick.text} — ${pick.author}` : 'Stay focused. You got this.';
+                setMotivationQuote(randomQuote);
+                navigation.navigate('Duration');
+              }}
             >
               <Text>SAVE & PROCEED →</Text>
             </Button>

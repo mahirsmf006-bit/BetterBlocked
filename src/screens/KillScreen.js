@@ -6,6 +6,8 @@ import Button from '../components/ui/Button';
 import { ReasonChip } from '../components/ui/Chips';
 import { SectionLabel } from '../components/ui/Typography';
 import PulsingDot from '../components/ui/PulsingDot';
+import { useSession } from '../context/SessionContext';
+import { stopBlocking } from '../services/screenTime';
 
 // ── Data ─────────────────────────────────────────────
 const REASONS = [
@@ -21,6 +23,7 @@ const CONFIRM_SECONDS = 30;
 
 // ── Main screen ──────────────────────────────────────
 export default function KillScreen({ navigation }) {
+  const { activityName, setIsBlocking, setActivityName } = useSession();
   const [selectedReason, setSelectedReason] = useState(null);
   const [counting, setCounting] = useState(false);
   const [countdown, setCountdown] = useState(CONFIRM_SECONDS);
@@ -57,8 +60,16 @@ export default function KillScreen({ navigation }) {
     return () => clearInterval(timerRef.current);
   }, [counting]);
 
-  const handleAbandon = () => {
+  const handleAbandon = async () => {
     if (armed) {
+      // Stop app blocking before exiting
+      try {
+        await stopBlocking({ activityName });
+        setIsBlocking(false);
+        setActivityName(null);
+      } catch (e) {
+        console.warn('Failed to stop blocking:', e);
+      }
       navigation.popToTop();
     } else if (counting) {
       resetAll();

@@ -13,6 +13,8 @@ import { colors, fonts } from '../theme';
 import BottomNavBar from '../components/BottomNavBar';
 import ActiveRing, { CIRCUMFERENCE } from '../components/rings/ActiveRing';
 import PulsingDot from '../components/ui/PulsingDot';
+import { useSession } from '../context/SessionContext';
+import { stopBlocking } from '../services/screenTime';
 
 /* ── Helpers ─────────────────────────────────────────── */
 function formatTime(secs) {
@@ -33,6 +35,9 @@ export default function ActiveScreen({ navigation, route }) {
   const totalSeconds = route.params?.durationSeconds ?? 45 * 60;
   const remainingRef = useRef(totalSeconds);
   const [displayTime, setDisplayTime] = useState(formatTime(totalSeconds));
+  const { activityName, setIsBlocking, setActivityName } = useSession();
+  const activityNameRef = useRef(activityName);
+  activityNameRef.current = activityName;
 
   // Start empty (offset = CIRCUMFERENCE means no stroke visible), fill to 0, then drain
   const animOffset = useRef(new RNAnimated.Value(CIRCUMFERENCE)).current;
@@ -61,6 +66,12 @@ export default function ActiveScreen({ navigation, route }) {
         remainingRef.current = 0;
         clearInterval(intervalId);
         setDisplayTime(formatTime(0));
+
+        // Stop app blocking
+        stopBlocking({ activityName: activityNameRef.current })
+          .then(() => { setIsBlocking(false); setActivityName(null); })
+          .catch(() => {});
+
         navigation.navigate('Idle');
         return;
       }

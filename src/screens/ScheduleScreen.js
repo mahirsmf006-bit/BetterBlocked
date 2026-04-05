@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   Pressable,
+  Platform,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts } from '../theme';
@@ -13,6 +15,15 @@ import BackButton from '../components/ui/BackButton';
 import { DayButton } from '../components/ui/Chips';
 import RadioGroup from '../components/ui/RadioGroup';
 import CheckGroup from '../components/ui/CheckGroup';
+import { useSession } from '../context/SessionContext';
+import { saveSchedule } from '../services/scheduleStorage';
+
+let DeviceActivity = null;
+if (Platform.OS === 'ios') {
+  try {
+    DeviceActivity = require('react-native-device-activity');
+  } catch (e) {}
+}
 
 // ── Data ─────────────────────────────────────────────
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -46,6 +57,93 @@ export default function ScheduleScreen({ navigation }) {
   const [allDay, setAllDay] = useState(false);
   const [activeDays, setActiveDays] = useState([2, 3]); // Tue, Wed
   const [repeat, setRepeat] = useState('weekly');
+  const [startHour, setStartHour] = useState(8);
+  const [startMinute, setStartMinute] = useState(0);
+  const [endHour, setEndHour] = useState(17);
+  const [endMinute, setEndMinute] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const { selectionToken, motivationQuote } = useSession();
+
+  const handleSave = useCallback(async () => {
+    if (saving) return;
+    setSaving(true);
+
+    try {
+      // Compute duration in seconds
+      const sH = allDay ? 0 : startHour;
+      const sM = allDay ? 0 : startMinute;
+      const eH = allDay ? 23 : endHour;
+      const eM = allDay ? 59 : endMinute;
+
+      // Save to AsyncStorage
+      const schedule = await saveSchedule({
+        selectionToken,
+        motivationQuote: motivationQuote || 'Stay focused. You got this.',
+        startHour: sH,
+        startMinute: sM,
+        endHour: eH,
+        endMinute: eM,
+        activeDays,
+        repeat,
+        allDay,
+      });
+
+      // Register with DeviceActivityMonitor on iOS
+      if (Platform.OS === 'ios' && DeviceActivity && selectionToken) {
+        try {
+          // Save family activity selection for extensions
+          if (DeviceActivity.setFamilyActivitySelection) {
+            await DeviceActivity.setFamilyActivitySelection({
+              id: schedule.id,
+              familyActivitySelection: selectionToken,
+            });
+          }
+
+          // Start monitoring schedule
+          if (DeviceActivity.startMonitoring) {
+            await DeviceActivity.startMonitoring({
+              activityName: schedule.id,
+              schedule: {
+                intervalStart: { hour: sH, minute: sM, second: 0 },
+                intervalEnd: { hour: eH, minute: eM, second: 0 },
+                repeats: repeat !== 'once',
+              },
+              events: [],
+            });
+          }
+        } catch (e) {
+          console.warn('[Schedule] Failed to register monitor:', e);
+        }
+      }
+
+      navigation.goBack();
+    } catch (e) {
+      console.warn('[Schedule] Failed to save:', e);
+      Alert.alert('Error', 'Failed to save schedule. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  }, [saving, allDay, startHour, startMinute, endHour, endMinute, activeDays, repeat, selectionToken, motivationQuote, navigation]);
+
+  // Helper to format time display
+  const formatHour = (h) => {
+    const h12 = h % 12 || 12;
+    return h12.toString();
+  };
+  const formatMinute = (m) => m.toString().padStart(2, '0');
+  const getPeriod = (h) => (h < 12 ? 'AM' : 'PM');
+
+  // Calculate duration display
+  const calcDuration = () => {
+    if (allDay) return '24 HRS';
+    let totalMins = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
+    if (totalMins <= 0) totalMins += 24 * 60;
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    if (hrs > 0 && mins > 0) return `${hrs} HR${hrs > 1 ? 'S' : ''} ${mins} MIN`;
+    if (hrs > 0) return `${hrs} HR${hrs > 1 ? 'S' : ''}`;
+    return `${mins} MIN`;
+  };
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -87,16 +185,16 @@ export default function ScheduleScreen({ navigation }) {
           <View style={[s.timeRows, allDay && s.timeRowsDisabled]}>
             <View style={s.timeRow}>
               <View style={s.timeBtn}>
-                <Text style={s.timeVal}>8:00</Text>
-                <Text style={s.timePeriod}>AM</Text>
+                <Text style={s.timeVal}>{formatHour(startHour)}:{formatMinute(startMinute)}</Text>
+                <Text style={s.timePeriod}>{getPeriod(startHour)}</Text>
               </View>
               <Text style={s.timeSep}>—</Text>
               <View style={s.timeBtn}>
-                <Text style={s.timeVal}>5:00</Text>
-                <Text style={s.timePeriod}>PM</Text>
+                <Text style={s.timeVal}>{formatHour(endHour)}:{formatMinute(endMinute)}</Text>
+                <Text style={s.timePeriod}>{getPeriod(endHour)}</Text>
               </View>
             </View>
-            <Text style={s.durationBadge}>9 HRS</Text>
+            <Text style={s.durationBadge}>{calcDuration()}</Text>
           </View>
 
           <Pressable style={s.addTimeBtn}>
@@ -153,8 +251,8 @@ export default function ScheduleScreen({ navigation }) {
 
       {/* Save bar */}
       <View style={s.saveBar}>
-        <Button variant="primary" onPress={() => navigation.goBack()}>
-          <Text>SAVE SCHEDULE →</Text>
+        <Button variant="primary" onPress={handleSave} disabled={saving}>
+          <Text>{saving ? 'SAVING...' : 'SAVE SCHEDULE →'}</Text>
         </Button>
       </View>
     </SafeAreaView>

@@ -13,6 +13,7 @@ import BackButton from '../components/ui/BackButton';
 import { SectionLabel } from '../components/ui/Typography';
 import RadioGroup from '../components/ui/RadioGroup';
 import Slider from '../components/ui/Slider';
+import { useSession } from '../context/SessionContext';
 
 // ── Data ──────────────────────────────────────────────
 const PRESETS = [
@@ -89,6 +90,7 @@ const PRESET_MAP = {
 };
 
 export default function DurationScreen({ navigation }) {
+  const { setDurationSeconds, setSessionType } = useSession();
   const [selectedPreset, setSelectedPreset] = useState('45min');
   const [selectedType, setSelectedType] = useState('timed');
   const [hrs, setHrs] = useState(0);
@@ -206,7 +208,12 @@ export default function DurationScreen({ navigation }) {
         <Text style={s.sessionSummary}>
           ⚡ {hrs > 0 ? `${hrs}H ` : ''}{mins > 0 ? `${mins} MIN` : hrs > 0 ? '' : '0 MIN'} · {selectedPreset ? PRESETS.find((p) => p.id === selectedPreset)?.tag || 'CUSTOM' : 'CUSTOM'} · {selectedType.toUpperCase()}
         </Text>
-        <Button variant="primary" onPress={() => navigation.navigate('Active', { durationSeconds: hrs * 3600 + mins * 60 })}>
+        <Button variant="primary" onPress={() => {
+          const seconds = hrs * 3600 + mins * 60;
+          setDurationSeconds(seconds);
+          setSessionType(selectedType);
+          navigation.navigate('LockInTransition', { durationSeconds: seconds });
+        }}>
           <Text>LOCK IN 🔒</Text>
         </Button>
       </View>

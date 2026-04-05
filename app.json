@@ -3,9 +3,18 @@
     "name": "LockedIn",
     "slug": "LockedIn",
     "version": "1.0.0",
+    "scheme": "lockedin",
+    "ios": {
+      "bundleIdentifier": "com.lockedin.app",
+      "deploymentTarget": "16.0"
+    },
     "plugins": [
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      ["react-native-device-activity", {
+        "appleTeamId": "YOUR_TEAM_ID",
+        "appGroup": "group.com.lockedin.app"
+      }]
     ]
   }
 }
